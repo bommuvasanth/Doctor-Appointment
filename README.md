@@ -4,7 +4,7 @@ A full-stack healthcare appointment management platform built with **React**, **
 
 ---
 
-## Table of Contents 
+## Table of Contents
 
 - [Key Features](#key-features)
 - [Tech Stack](#tech-stack)
@@ -50,11 +50,13 @@ A full-stack healthcare appointment management platform built with **React**, **
 
 ## Tech Stack
 
-| Layer | Technologies |
+| Category | Technologies |
 | --- | --- |
-| **Frontend** | React, Vite, React Router DOM, Tailwind CSS, Fetch API, Lucide React |
-| **Backend** | Node.js, Express, dotenv, Sequelize, bcryptjs, jsonwebtoken |
-| **Database** | PostgreSQL (`pg`, `pg-hstore`) with optional in-memory mock mode for isolated tests/dev |
+| **Frontend** | React 19, Vite 8, React Router DOM 7, Tailwind CSS 4 (`@tailwindcss/vite`), Fetch API, Lucide React |
+| **Backend** | Node.js (ESM), Express 5, `cors`, `dotenv`, `multer` (file uploads) |
+| **Auth & Security** | JSON Web Tokens (`jsonwebtoken`), `bcryptjs`, role-based access control (RBAC) |
+| **Database & ORM** | PostgreSQL (`pg`, `pg-hstore`), Sequelize 6, transactional migrations & seeders, optional in-memory mock mode |
+| **Testing & Tooling** | Node.js built-in test runner (`node --test`), `node --watch` for dev reload |
 
 ---
 
