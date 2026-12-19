@@ -1,8 +1,9 @@
-﻿import cors from 'cors';
+import cors from 'cors';
 import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import healthRouter from './routes/health.routes.js';
+import chatRouter from './routes/chatRoutes.js';
 import { createAuthRouter } from './routes/authRoutes.js';
 import { createDoctorRouter } from './routes/doctorRoutes.js';
 import { createPatientRouter, createPublicDoctorRouter } from './routes/patientRoutes.js';
@@ -53,6 +54,7 @@ if (useMockData) {
 
 // Routes
 app.use('/api/health', healthRouter);
+app.use('/api/chat', chatRouter);
 app.use('/api/auth', createAuthRouter(models, sequelize));
 app.use('/api/doctor', createDoctorRouter(models, sequelize));
 app.use('/api/doctors', createPublicDoctorRouter(models));

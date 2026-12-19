@@ -2,6 +2,7 @@ import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import ChatWidget from './components/common/ChatWidget';
 
 // Public Pages
 import HomePage from './pages/HomePage';
@@ -156,6 +157,7 @@ export default function App() {
         {/* 404 Route */}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      <ChatWidget />
     </AuthProvider>
   );
 }
