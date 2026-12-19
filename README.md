@@ -1,85 +1,127 @@
-# Doctor Appointment System
+# HealthCare — Doctor Appointment System
 
-A doctor appointment application with separate React and Express apps. The backend supports PostgreSQL persistence through Sequelize migrations and environment-based configuration from a single root `.env` file. In-memory mock data remains available for isolated tests and development.
+A full-stack healthcare appointment management platform built with **React**, **Node.js/Express**, **Sequelize**, and **PostgreSQL**. It provides dedicated portals for **Patients**, **Doctors**, and **Administrators** with role-based access control, smart rescheduling rules, automated reminders, and fee/commission snapshot tracking.
 
-## Requirements
+---
 
-- Node.js 20.19+ (or 22.12+) and npm
-- PostgreSQL for persistent API workflows
+## Table of Contents
 
-## Project structure
+- [Key Features](#key-features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [1. Environment Configuration](#1-environment-configuration)
+  - [2. Backend Setup](#2-backend-setup)
+  - [3. Frontend Setup](#3-frontend-setup)
+- [Business Rules](#business-rules)
+- [Database & Migrations](#database--migrations)
+- [Testing](#testing)
+- [Security Notes](#security-notes)
+
+---
+
+## Key Features
+
+### Patient Portal
+- Register, sign in, and manage profile details.
+- Browse approved doctors by specialty, view consultation fees, and inspect available time slots.
+- Book appointments with transparent fee breakdown (consultation fee + admin commission snapshot).
+- Cancel or reschedule upcoming visits subject to the 24-hour booking/change policy.
+- **Auto-move on confirmation for missed/unavailable slots:** When a `pending` or `confirmed` appointment's end time passes, patients can click **Move to next available slot** and confirm the suggested future time.
+- View appointment history, prescriptions, and read/unread notifications.
+
+### Doctor Portal
+- Register with optional profile photo (JPEG/PNG/WebP, max 2 MB) and professional certificate (PDF/JPEG/PNG, max 5 MB).
+- Manage availability slots, view appointment details, and issue prescriptions.
+- Upload additional certificates after registration and track approval status (`pending`, `approved`, `rejected`).
+
+### Admin Portal
+- Dashboard analytics, doctor application review (with required rejection reasons), and account activation/deactivation.
+- Appointment status management, commission rate configuration, and public branding/logo settings.
+- Strict role-based authorization under `/api/admin` (public admin registration is disabled).
+
+### Automated Reminders & Notifications
+- In-process transactional reminder scheduler for confirmed appointments (**1 day**, **1 hour**, and **15 minutes** before start time).
+- Dedupe keys and row locking prevent duplicate notifications across concurrent instances.
+- Undelivered reminders are automatically updated or cancelled when appointments are rescheduled or cancelled.
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| --- | --- |
+| **Frontend** | React, Vite, React Router DOM, Tailwind CSS, Axios, Lucide React |
+| **Backend** | Node.js, Express, dotenv, Sequelize, bcryptjs, jsonwebtoken |
+| **Database** | PostgreSQL (`pg`, `pg-hstore`) with optional in-memory mock mode for isolated tests/dev |
+
+---
+
+## Project Structure
 
 ```text
 doctor-appointment-system/
 ├── backend/
-│   ├── config/
-│   │   ├── database.js
-│   │   ├── env.js
-│   │   ├── multer.js
-│   │   └── sequelize.js
-│   ├── controllers/
-│   ├── middleware/
-│   ├── mocks/
-│   ├── models/
-│   │   └── index.js
-│   ├── routes/
-│   ├── scripts/
-│   ├── seeders/
-│   ├── services/
-│   ├── tests/
-│   ├── uploads/
-│   ├── utils/
-│   ├── validators/
-│   ├── .gitignore
+│   ├── config/          # Database, Sequelize, Multer, and root env loader (env.js)
+│   ├── controllers/     # HTTP request handlers (auth, patient, doctor, admin)
+│   ├── middleware/      # JWT auth and role-based access control
+│   ├── mocks/           # In-memory fixture data for mock mode
+│   ├── models/          # Sequelize models and associations
+│   ├── routes/          # Express route definitions
+│   ├── scripts/         # Database migration and seed runners
+│   ├── seeders/         # Base application seeders
+│   ├── services/        # Business logic (DB and mock implementations)
+│   ├── tests/           # Unit and integration tests
+│   ├── uploads/         # Runtime uploaded assets (gitignored except .gitkeep)
+│   ├── utils/           # Timezone, fee breakdown, and status helpers
+│   ├── validators/      # Input validation schemas
 │   ├── app.js
 │   ├── package.json
 │   └── server.js
 ├── frontend/
 │   ├── src/
-│   │   ├── components/
-│   │   │   ├── common/
-│   │   │   ├── doctor/
-│   │   │   └── ProtectedRoute.jsx
-│   │   ├── context/
-│   │   ├── hooks/
-│   │   ├── layouts/
-│   │   ├── pages/
-│   │   │   ├── admin/
-│   │   │   ├── auth/
-│   │   │   ├── doctor/
-│   │   │   └── patient/
-│   │   ├── services/
-│   │   ├── utils/
+│   │   ├── components/  # Reusable UI and doctor-specific components
+│   │   ├── context/     # AuthContext provider
+│   │   ├── hooks/       # Custom React hooks
+│   │   ├── layouts/     # Shared portal layouts
+│   │   ├── pages/       # Public, auth, patient, doctor, and admin pages
+│   │   ├── services/    # Axios API clients
+│   │   ├── utils/       # Currency, download, and formatting helpers
 │   │   ├── App.jsx
 │   │   ├── index.css
 │   │   └── main.jsx
-│   ├── .gitignore
 │   ├── index.html
 │   ├── package.json
 │   └── vite.config.js
-├── .env.example
+├── .env.example         # Unified environment template (backend + frontend)
 ├── .gitignore
 └── README.md
 ```
 
-## Install and run
+---
 
-### 1. Configure environment variables (root)
+## Getting Started
 
-From the `doctor-appointment-system` root directory:
+### Prerequisites
+- **Node.js** 20.19+ (or 22.12+) and **npm**
+- **PostgreSQL** (required when `USE_MOCK_DATA=false`)
+
+### 1. Environment Configuration
+
+Create a single `.env` file at the **project root**:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Set `DATABASE_URL` (or `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`), a private `JWT_SECRET`, and `VITE_API_BASE_URL` in the root `.env`. Keep `USE_MOCK_DATA=false` to use PostgreSQL.
+Update the values in `.env`:
+- **Backend:** `PORT`, `CORS_ORIGIN`, `USE_MOCK_DATA`, `JWT_SECRET`, `JWT_EXPIRES_IN`, and either `DATABASE_URL` or `DB_HOST` / `DB_PORT` / `DB_NAME` / `DB_USER` / `DB_PASSWORD`.
+- **Frontend:** `VITE_API_BASE_URL` (default: `http://localhost:5000/api`).
 
-- **Backend** loads the root `.env` via `backend/config/env.js`.
-- **Frontend** loads `VITE_*` variables from the root `.env` via `envDir: '..'` in `frontend/vite.config.js`.
+> The backend loads the root `.env` through `backend/config/env.js`, and the frontend reads `VITE_*` variables from the root directory via `envDir: '..'` in `frontend/vite.config.js`.
 
-### 2. Backend
-
-Open a terminal in `doctor-appointment-system/backend`:
+### 2. Backend Setup
 
 ```powershell
 cd backend
@@ -89,7 +131,7 @@ npm run db:seed
 npm run dev
 ```
 
-The server authenticates to PostgreSQL before listening and starts the in-app reminder worker after connecting. The API listens on `http://localhost:5000` by default. Verify it with:
+Verify the API is running:
 
 ```powershell
 Invoke-RestMethod http://localhost:5000/api/health
@@ -103,9 +145,9 @@ Expected response:
 }
 ```
 
-### 3. Frontend
+### 3. Frontend Setup
 
-Open a second terminal in `doctor-appointment-system/frontend`:
+In a second terminal:
 
 ```powershell
 cd frontend
@@ -113,58 +155,55 @@ npm install
 npm start
 ```
 
-Vite prints the local URL when the development server starts (normally `http://localhost:5173`).
+Vite serves the app at `http://localhost:5173` by default.
 
-## Build the frontend
+To build for production:
 
 ```powershell
 cd frontend
 npm run build
 ```
 
-## Environment variables
+---
 
-- `.env.example` (project root): single source of truth for both backend (port, CORS origin, PostgreSQL connection, JWT config, `USE_MOCK_DATA`) and frontend (`VITE_API_BASE_URL`).
-- Keep `USE_MOCK_DATA=true` to run without PostgreSQL. Do not commit `.env` files or real secrets.
+## Business Rules
 
-## Database migrations and seeders
+- **Upcoming appointments:** Cancellation and rescheduling are allowed only after **24 hours from booking** and at least **24 hours before** the scheduled start time.
+- **Missed / unavailable slots (On Confirmation):** After a `pending` or `confirmed` appointment's `endTime` passes, the 24-hour warning is replaced by a **Move to next available slot** action. The appointment moves **only after user confirmation**, syncing reminders and notifying both patient and doctor.
+- **Completed / cancelled appointments:** Cannot be modified.
+- **Fee snapshots:** Consultation fee and admin commission rate are captured at booking time; future commission changes do not alter existing bookings.
 
-The backend provides `npm run db:migrate`, `npm run db:rollback`, and `npm run db:seed`. Migrations and seeders are recorded in `SequelizeMeta` and `SequelizeData`; each operation runs in a PostgreSQL transaction. Run migrations before starting the API in database mode. Seed files create base application settings; provision an admin account separately.
+---
 
-Set `RUN_POSTGRES_TESTS=true` with `USE_MOCK_DATA=false` to enable the PostgreSQL API integration test. It creates temporary users and appointments and removes them after the test. The regular `npm test` suite runs without PostgreSQL.
+## Database & Migrations
 
-## Patient module
+Available backend scripts:
 
-The patient portal supports registration and login, profile editing, browsing approved doctors and their consultation fees, viewing available slots, booking, cancellation, rescheduling, appointment history, prescriptions, and read/unread notifications. The total fee is the consultation fee plus the percentage-based admin commission. Each appointment retains consultation-fee and commission-rate snapshots.
+- `npm run db:migrate` — Apply pending migrations inside a transaction.
+- `npm run db:rollback` — Roll back the last migration batch.
+- `npm run db:seed` — Seed base application settings (`SequelizeData`).
 
-### Cancellation and rescheduling rules
-- **Upcoming appointments:** Cancellation and rescheduling are allowed only after 24 hours from booking and at least 24 hours before the appointment start time. Rescheduling suggests the next available slot and moves the booking only after patient confirmation.
-- **Missed / unavailable slots (On Confirmation):** If a `pending` or `confirmed` appointment's `endTime` has already passed, the 24-hour booking warning is hidden and the patient sees a **"Move to next available slot"** action. Clicking it finds the doctor's next available future slot and moves the appointment **only after confirmation** (it does not move silently on its own), syncing reminders and notifying both patient and doctor.
-- **Completed / cancelled appointments** cannot be changed.
+PostgreSQL-specific constraints include UUID primary/foreign keys, `btree_gist` exclusion constraints to prevent overlapping non-cancelled doctor slots, and a partial unique index ensuring each slot has at most one active (`pending`/`confirmed`) booking.
 
-Booking requests, confirmations, completions, and schedule reminders are stored as notifications for appointment participants. Confirmed appointments receive reminders one day, one hour, and fifteen minutes before start time; cancelled or rescheduled appointments have their undelivered reminder records updated.
+Core models: `User`, `DoctorProfile`, `DoctorCertificate`, `AvailabilitySlot`, `Appointment`, `AppointmentReminder`, `Prescription`, `Notification`, and `AppSetting`.
 
-In normal database mode (`USE_MOCK_DATA=false`), patients and doctors create their own accounts through registration and sign in with those credentials. Doctor registration accepts an optional JPEG, PNG, or WebP profile photo up to 2 MB and an optional PDF, JPEG, or PNG professional certificate up to 5 MB. Doctors can also add certificates after registration. In-memory mock accounts are test fixtures only; they are not PostgreSQL users and reset when the backend restarts.
+---
 
-## Admin module
+## Testing
 
-The admin portal provides dashboard statistics, doctor application review (including required rejection reasons), patient/doctor account activation, appointment status management, commission configuration, and public branding/logo settings. Admin APIs are under `/api/admin` and require an authenticated admin role. Public admin registration is not available. The public `/api/branding` endpoint supplies the configured name and logo; branding and doctor profile images are public, while certificate documents require authenticated doctor-owner or admin download routes.
+```powershell
+cd backend
+npm test
+```
 
-In normal database mode (`USE_MOCK_DATA=false`), admins must be provisioned directly in PostgreSQL; public admin registration is unavailable. Mock-mode admin accounts are test fixtures only and must not be used in production. Commission changes affect future bookings; existing appointment fee and commission snapshots are retained.
+- The standard test suite runs in mock mode without PostgreSQL.
+- To run the PostgreSQL integration test, set `RUN_POSTGRES_TESTS=true` and `USE_MOCK_DATA=false`.
 
-## Database schema
+---
 
-The backend contains Sequelize models for `User`, `DoctorProfile`, `DoctorCertificate`, `AvailabilitySlot`, `Appointment`, `AppointmentReminder`, `Prescription`, `Notification`, and `AppSetting`. Models are defined in separate files and wired once by `initializeModels(sequelize)` in `backend/models/index.js`.
+## Security Notes
 
-`backend/config/database.js` reads `DATABASE_URL` or PostgreSQL connection environment variables and validates required settings. In database mode, the API authenticates before listening.
-
-The reminder scheduler runs in the API process and claims due records transactionally. A unique notification dedupe key and row locking prevent duplicate delivery across concurrent worker instances. Reminders are generated only for confirmed appointments and become cancelled when appointments are cancelled or moved.
-
-## Installed stack
-
-- **Frontend:** React, Vite, React Router DOM, Tailwind CSS (Vite plugin), Axios, Lucide React
-- **Backend:** Node.js, Express, dotenv, Sequelize, PostgreSQL (`pg`, `pg-hstore`), bcryptjs, jsonwebtoken
-
-The API selects either in-memory mock services (`USE_MOCK_DATA=true`) or Sequelize services. Do not commit `.env` files, passwords, database URLs, or production records.
-#   D o c t o r - A p p o i n t m e n t  
- 
+- Never commit `.env` files, database credentials, or JWT secrets.
+- Always configure a strong, random `JWT_SECRET` (at least 32 characters) in production.
+- Certificate downloads are restricted to authenticated doctor owners and admins.
+- Admin accounts must be provisioned directly in PostgreSQL when running in database mode.
