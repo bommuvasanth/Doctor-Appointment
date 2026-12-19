@@ -96,7 +96,6 @@ doctor-appointment-system/
 │   ├── index.html
 │   ├── package.json
 │   └── vite.config.js
-├── .env.example         # Unified environment template (backend + frontend)
 ├── .gitignore
 └── README.md
 ```
@@ -111,13 +110,7 @@ doctor-appointment-system/
 
 ### 1. Environment Configuration
 
-Create a single `.env` file at the **project root**:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Update the values in `.env`:
+Create a single `.env` file at the **project root** and configure the following variables:
 - **Backend:** `PORT`, `CORS_ORIGIN`, `USE_MOCK_DATA`, `JWT_SECRET`, `JWT_EXPIRES_IN`, and either `DATABASE_URL` or `DB_HOST` / `DB_PORT` / `DB_NAME` / `DB_USER` / `DB_PASSWORD`.
 - **Frontend:** `VITE_API_BASE_URL` (default: `http://localhost:5000/api`).
 
