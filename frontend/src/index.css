@@ -1,0 +1,235 @@
+@import "tailwindcss";
+
+:root {
+  --healthcare-white: #ffffff;
+  --healthcare-mint: #f4faf9;
+  --healthcare-teal: #087f73;
+  --healthcare-navy: #101828;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--healthcare-white);
+  color: #344054;
+}
+
+.dashboard-shell {
+  background-color: var(--healthcare-mint);
+}
+
+.dashboard-shell h1,
+.dashboard-shell h2,
+.dashboard-shell h3 {
+  color: var(--healthcare-navy);
+}
+
+.dashboard-section {
+  border-radius: 1rem;
+  background-color: var(--healthcare-white);
+  padding: 0.75rem;
+}
+
+.dashboard-section:nth-of-type(even) {
+  background-color: var(--healthcare-mint);
+}
+
+@media (min-width: 640px) {
+  .dashboard-section {
+    padding: 1rem;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gentle-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 700ms ease-out both;
+}
+
+.animate-fade-up-delay {
+  animation: fade-up 850ms 120ms ease-out both;
+}
+
+.animate-gentle-float {
+  animation: gentle-float 5s ease-in-out infinite;
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes bar-fill-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.06);
+  }
+}
+
+.animate-bar-grow {
+  transform-origin: bottom;
+  animation: bar-grow 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-bar-fill-x {
+  transform-origin: left;
+  animation: bar-fill-x 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 6s ease-in-out infinite;
+}
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 650ms ease-out, transform 650ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 639px) {
+  .home-hero-floating-card {
+    left: 0.5rem;
+    right: 0.5rem;
+    width: auto;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .home-hero-visual {
+    margin-inline: auto;
+    max-width: 38rem;
+  }
+}
+
+.doctor-portal-font {
+  font-family: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.doctor-portal-font h1,
+.doctor-portal-font h2,
+.doctor-portal-font h3 {
+  letter-spacing: -0.025em;
+}
+
+/* ── Global Responsive Enhancements (Mobile / Tablet / Desktop) ───────── */
+html,
+body {
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+/* Mobile (phones <= 639px) */
+@media (max-width: 639px) {
+  body {
+    font-size: 14px;
+  }
+
+  main {
+    padding-left: 0.875rem;
+    padding-right: 0.875rem;
+  }
+
+  table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .rounded-3xl {
+    border-radius: 1.25rem;
+  }
+}
+
+/* Tablet (640px – 1023px) */
+@media (min-width: 640px) and (max-width: 1023px) {
+  body {
+    font-size: 15px;
+  }
+
+  main {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+/* Desktop (>= 1024px) */
+@media (min-width: 1024px) {
+  body {
+    font-size: 16px;
+  }
+
+  .dashboard-shell main {
+    padding: 1.75rem 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-fade-up-delay,
+  .animate-gentle-float {
+    animation: none;
+  }
+
+  [data-reveal],
+  [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
