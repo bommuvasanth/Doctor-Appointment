@@ -4,7 +4,7 @@ A full-stack healthcare appointment management platform built with **React**, **
 
 ---
 
-## Table of Contents
+## Table of Contents 
 
 - [Key Features](#key-features)
 - [Tech Stack](#tech-stack)
