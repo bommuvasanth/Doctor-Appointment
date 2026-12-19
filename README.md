@@ -52,7 +52,7 @@ A full-stack healthcare appointment management platform built with **React**, **
 
 | Layer | Technologies |
 | --- | --- |
-| **Frontend** | React, Vite, React Router DOM, Tailwind CSS, Axios, Lucide React |
+| **Frontend** | React, Vite, React Router DOM, Tailwind CSS, Fetch API, Lucide React |
 | **Backend** | Node.js, Express, dotenv, Sequelize, bcryptjs, jsonwebtoken |
 | **Database** | PostgreSQL (`pg`, `pg-hstore`) with optional in-memory mock mode for isolated tests/dev |
 
@@ -86,7 +86,7 @@ doctor-appointment-system/
 │   │   ├── hooks/       # Custom React hooks
 │   │   ├── layouts/     # Shared portal layouts
 │   │   ├── pages/       # Public, auth, patient, doctor, and admin pages
-│   │   ├── services/    # Axios API clients
+│   │   ├── services/    # Fetch API clients
 │   │   ├── utils/       # Currency, download, and formatting helpers
 │   │   ├── App.jsx
 │   │   ├── index.css
