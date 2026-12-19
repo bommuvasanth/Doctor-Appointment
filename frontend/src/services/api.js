@@ -2,6 +2,13 @@ const BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api'
 ).replace(/\/+$/, '');
 
+const defaults = {
+  baseURL: BASE_URL,
+  headers: {
+    common: {},
+  },
+};
+
 function buildUrl(path, params) {
   const url = `${BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
   if (!params) return url;
@@ -19,8 +26,16 @@ async function request(method, path, body, config = {}) {
   const { headers = {}, params, responseType } = config;
   const isFormData = body instanceof FormData;
 
-  const finalHeaders = { ...headers };
-  if (!isFormData && body !== undefined && !finalHeaders['Content-Type']) {
+  const finalHeaders = {
+    ...defaults.headers.common,
+    ...headers,
+  };
+
+  if (isFormData) {
+    // Let the browser set the multipart boundary automatically
+    delete finalHeaders['Content-Type'];
+    delete finalHeaders['content-type'];
+  } else if (body !== undefined && !finalHeaders['Content-Type'] && !finalHeaders['content-type']) {
     finalHeaders['Content-Type'] = 'application/json';
   }
 
@@ -53,6 +68,7 @@ async function request(method, path, body, config = {}) {
 }
 
 const api = {
+  defaults,
   get: (path, config) => request('GET', path, undefined, config),
   post: (path, body, config) => request('POST', path, body, config),
   put: (path, body, config) => request('PUT', path, body, config),
