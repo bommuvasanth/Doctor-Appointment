@@ -1,8 +1,63 @@
-import axios from 'axios';
+const BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api'
+).replace(/\/+$/, '');
 
-const api = axios.create({
-  baseURL:
-    import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',
-});
+function buildUrl(path, params) {
+  const url = `${BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+  if (!params) return url;
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== '') {
+      search.append(key, String(value));
+    }
+  }
+  const qs = search.toString();
+  return qs ? `${url}?${qs}` : url;
+}
+
+async function request(method, path, body, config = {}) {
+  const { headers = {}, params, responseType } = config;
+  const isFormData = body instanceof FormData;
+
+  const finalHeaders = { ...headers };
+  if (!isFormData && body !== undefined && !finalHeaders['Content-Type']) {
+    finalHeaders['Content-Type'] = 'application/json';
+  }
+
+  const response = await fetch(buildUrl(path, params), {
+    method,
+    headers: finalHeaders,
+    body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
+  });
+
+  let data;
+  if (responseType === 'blob') {
+    data = await response.blob();
+  } else {
+    const contentType = response.headers.get('content-type') || '';
+    data = contentType.includes('application/json')
+      ? await response.json()
+      : await response.text();
+  }
+
+  if (!response.ok) {
+    const message =
+      (data && typeof data === 'object' && (data.error || data.message)) ||
+      `Request failed with status ${response.status}`;
+    const error = new Error(message);
+    error.response = { status: response.status, data };
+    throw error;
+  }
+
+  return { data, status: response.status, headers: response.headers };
+}
+
+const api = {
+  get: (path, config) => request('GET', path, undefined, config),
+  post: (path, body, config) => request('POST', path, body, config),
+  put: (path, body, config) => request('PUT', path, body, config),
+  patch: (path, body, config) => request('PATCH', path, body, config),
+  delete: (path, config) => request('DELETE', path, undefined, config),
+};
 
 export default api;
