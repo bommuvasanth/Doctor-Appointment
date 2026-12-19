@@ -166,3 +166,5 @@ The reminder scheduler runs in the API process and claims due records transactio
 - **Backend:** Node.js, Express, dotenv, Sequelize, PostgreSQL (`pg`, `pg-hstore`), bcryptjs, jsonwebtoken
 
 The API selects either in-memory mock services (`USE_MOCK_DATA=true`) or Sequelize services. Do not commit `.env` files, passwords, database URLs, or production records.
+#   D o c t o r - A p p o i n t m e n t  
+ 
