@@ -1,5 +1,4 @@
 import { verifyToken, getUserById } from '../services/authService.js';
-import { getUserByIdMock } from '../services/authServiceMock.js';
 
 export function extractToken(req) {
   const authHeader = req.headers.authorization;
@@ -28,12 +27,9 @@ export function requireAuth(models) {
         return res.status(401).json({ success: false, message });
       }
 
-      const useMockData = process.env.USE_MOCK_DATA === 'true';
       let user;
       try {
-        user = useMockData
-          ? await getUserByIdMock(decoded.id)
-          : await getUserById(models, decoded.id);
+        user = await getUserById(models, decoded.id);
       } catch {
         return res.status(401).json({ success: false, message: 'User not found' });
       }

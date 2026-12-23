@@ -13,14 +13,7 @@ import {
   registerPatient,
   registerDoctor,
   authenticateUser,
-  getUserById,
 } from '../services/authService.js';
-import {
-  registerPatientMock,
-  registerDoctorMock,
-  authenticateUserMock,
-  getUserByIdMock,
-} from '../services/authServiceMock.js';
 import { deleteFile } from '../config/multer.js';
 
 /**
@@ -35,10 +28,7 @@ export function createRegisterPatientController(models) {
         return res.status(400).json({ success: false, message: 'Validation failed', errors: validation.errors });
       }
 
-      const useMockData = process.env.USE_MOCK_DATA === 'true';
-      const user = useMockData
-        ? await registerPatientMock(req.body)
-        : await registerPatient(models, req.body);
+      const user = await registerPatient(models, req.body);
 
       return res.status(201).json({ success: true, message: 'Patient registered successfully', data: { user } });
     } catch (error) {
@@ -92,10 +82,7 @@ export function createRegisterDoctorController(models, sequelize) {
         certificateFile,
         certificateName,
       };
-      const useMockData = process.env.USE_MOCK_DATA === 'true';
-      const result = useMockData
-        ? await registerDoctorMock(registrationData)
-        : await registerDoctor(models, sequelize, registrationData);
+      const result = await registerDoctor(models, sequelize, registrationData);
 
       return res.status(201).json({ success: true, message: 'Doctor registered successfully. Your account is pending approval.', data: result });
     } catch (error) {
@@ -126,16 +113,7 @@ export function createLoginController(models) {
         });
       }
 
-      // Check if we're in mock mode
-      const useMockData = process.env.USE_MOCK_DATA === 'true';
-      
-      // Authenticate user
-      let result;
-      if (useMockData) {
-        result = await authenticateUserMock(req.body.email, req.body.password);
-      } else {
-        result = await authenticateUser(models, req.body.email, req.body.password);
-      }
+      const result = await authenticateUser(models, req.body.email, req.body.password);
       
       const { user, token } = result;
 

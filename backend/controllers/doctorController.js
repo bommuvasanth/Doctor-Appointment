@@ -1,6 +1,5 @@
 /**
  * Doctor Controller
- * Routes to real (Sequelize) or mock service based on USE_MOCK_DATA env flag.
  */
 
 import {
@@ -30,40 +29,18 @@ import {
 } from '../services/doctorService.js';
 
 import {
-  getDoctorDashboardMock,
-  getDoctorProfileMock,
-  updateDoctorProfileMock,
-  uploadCertificateMock,
-  getDoctorCertificatesMock,
-  getDoctorCertificateDocumentMock,
-  deleteCertificateMock,
-  createAvailabilitySlotMock,
-  getDoctorSlotsMock,
-  updateAvailabilitySlotMock,
-  deleteAvailabilitySlotMock,
-  getDoctorAppointmentsMock,
-  updateDoctorAppointmentStatusMock,
-  createPrescriptionMock,
-  getPrescriptionMock,
-} from '../services/doctorServiceMock.js';
-
-import {
   deleteFile,
   fileExists,
   getCertificateFilePath,
   getFilePath,
 } from '../config/multer.js';
 
-const isMock = () => process.env.USE_MOCK_DATA === 'true';
-
 // ─── Dashboard ───────────────────────────────────────────────────────────────
 
 export function createGetDashboardController(models) {
   return async (req, res) => {
     try {
-      const data = isMock()
-        ? await getDoctorDashboardMock(req.user.id)
-        : await getDoctorDashboard(models, req.user.id);
+      const data = await getDoctorDashboard(models, req.user.id);
       return res.status(200).json({ success: true, message: 'Dashboard data retrieved successfully', data });
     } catch (error) {
       console.error('Get dashboard error:', error.message);
@@ -77,9 +54,7 @@ export function createGetDashboardController(models) {
 export function createGetProfileController(models) {
   return async (req, res) => {
     try {
-      const data = isMock()
-        ? await getDoctorProfileMock(req.user.id)
-        : await getDoctorProfile(models, req.user.id);
+      const data = await getDoctorProfile(models, req.user.id);
       return res.status(200).json({ success: true, message: 'Profile retrieved successfully', data });
     } catch (error) {
       console.error('Get profile error:', error.message);
@@ -95,9 +70,7 @@ export function createUpdateProfileController(models) {
       if (!validation.isValid) {
         return res.status(400).json({ success: false, message: 'Validation failed', errors: validation.errors });
       }
-      const data = isMock()
-        ? await updateDoctorProfileMock(req.user.id, req.body)
-        : await updateDoctorProfile(models, req.user.id, req.body);
+      const data = await updateDoctorProfile(models, req.user.id, req.body);
       return res.status(200).json({ success: true, message: 'Profile updated successfully', data });
     } catch (error) {
       console.error('Update profile error:', error.message);
@@ -119,9 +92,7 @@ export function createUploadCertificateController(models) {
         deleteFile(req.file.path);
         return res.status(400).json({ success: false, message: 'Validation failed', errors: validation.errors });
       }
-      const data = isMock()
-        ? await uploadCertificateMock(req.user.id, req.file, req.body)
-        : await uploadCertificate(models, req.user.id, req.file, req.body);
+      const data = await uploadCertificate(models, req.user.id, req.file, req.body);
       return res.status(201).json({ success: true, message: 'Certificate uploaded successfully', data });
     } catch (error) {
       console.error('Upload certificate error:', error.message);
@@ -134,9 +105,7 @@ export function createUploadCertificateController(models) {
 export function createGetCertificatesController(models) {
   return async (req, res) => {
     try {
-      const data = isMock()
-        ? await getDoctorCertificatesMock(req.user.id)
-        : await getDoctorCertificates(models, req.user.id);
+      const data = await getDoctorCertificates(models, req.user.id);
       return res.status(200).json({ success: true, message: 'Certificates retrieved successfully', data });
     } catch (error) {
       console.error('Get certificates error:', error.message);
@@ -148,9 +117,7 @@ export function createGetCertificatesController(models) {
 export function createGetCertificateDocumentController(models) {
   return async (req, res) => {
     try {
-      const result = isMock()
-        ? await getDoctorCertificateDocumentMock(req.user.id, req.params.id)
-        : await getDoctorCertificateDocument(models, req.user.id, req.params.id);
+      const result = await getDoctorCertificateDocument(models, req.user.id, req.params.id);
       const filePath = getCertificateFilePath(result.documentUrl);
       if (!fileExists(filePath)) {
         return res.status(404).json({ success: false, message: 'Certificate file not found' });
@@ -174,16 +141,9 @@ export function createGetCertificateDocumentController(models) {
 export function createDeleteCertificateController(models) {
   return async (req, res) => {
     try {
-      let documentUrl;
-      if (isMock()) {
-        const result = await deleteCertificateMock(req.user.id, req.params.id);
-        documentUrl = result.documentUrl;
-      } else {
-        const result = await deleteCertificate(models, req.user.id, req.params.id);
-        documentUrl = result.documentUrl;
-        const filePath = getFilePath(documentUrl);
-        deleteFile(filePath);
-      }
+      const result = await deleteCertificate(models, req.user.id, req.params.id);
+      const filePath = getFilePath(result.documentUrl);
+      deleteFile(filePath);
       return res.status(200).json({ success: true, message: 'Certificate deleted successfully' });
     } catch (error) {
       console.error('Delete certificate error:', error.message);
@@ -204,9 +164,7 @@ export function createAvailabilitySlotController(models) {
       if (!validation.isValid) {
         return res.status(400).json({ success: false, message: 'Validation failed', errors: validation.errors });
       }
-      const data = isMock()
-        ? await createAvailabilitySlotMock(req.user.id, req.body)
-        : await createAvailabilitySlot(models, req.user.id, req.body);
+      const data = await createAvailabilitySlot(models, req.user.id, req.body);
       return res.status(201).json({ success: true, message: 'Availability slot created successfully', data });
     } catch (error) {
       console.error('Create slot error:', error.message);
@@ -225,9 +183,7 @@ export function createGetSlotsController(models) {
   return async (req, res) => {
     try {
       const filters = { status: req.query.status, fromDate: req.query.fromDate };
-      const data = isMock()
-        ? await getDoctorSlotsMock(req.user.id, filters)
-        : await getDoctorSlots(models, req.user.id, filters);
+      const data = await getDoctorSlots(models, req.user.id, filters);
       return res.status(200).json({ success: true, message: 'Availability slots retrieved successfully', data });
     } catch (error) {
       console.error('Get slots error:', error.message);
@@ -243,9 +199,7 @@ export function createUpdateSlotController(models, sequelize) {
       if (!validation.isValid) {
         return res.status(400).json({ success: false, message: 'Validation failed', errors: validation.errors });
       }
-      const data = isMock()
-        ? await updateAvailabilitySlotMock(req.user.id, req.params.id, req.body)
-        : await updateAvailabilitySlot(models, sequelize, req.user.id, req.params.id, req.body);
+      const data = await updateAvailabilitySlot(models, sequelize, req.user.id, req.params.id, req.body);
       return res.status(200).json({ success: true, message: 'Availability slot updated successfully', data });
     } catch (error) {
       console.error('Update slot error:', error.message);
@@ -263,11 +217,7 @@ export function createUpdateSlotController(models, sequelize) {
 export function createDeleteSlotController(models, sequelize) {
   return async (req, res) => {
     try {
-      if (isMock()) {
-        await deleteAvailabilitySlotMock(req.user.id, req.params.id);
-      } else {
-        await deleteAvailabilitySlot(models, sequelize, req.user.id, req.params.id);
-      }
+      await deleteAvailabilitySlot(models, sequelize, req.user.id, req.params.id);
       return res.status(200).json({ success: true, message: 'Availability slot deleted successfully' });
     } catch (error) {
       console.error('Delete slot error:', error.message);
@@ -285,9 +235,7 @@ export function createGetAppointmentsController(models) {
   return async (req, res) => {
     try {
       const filters = { status: req.query.status, fromDate: req.query.fromDate };
-      const data = isMock()
-        ? await getDoctorAppointmentsMock(req.user.id, filters)
-        : await getDoctorAppointments(models, req.user.id, filters);
+      const data = await getDoctorAppointments(models, req.user.id, filters);
       return res.status(200).json({ success: true, message: 'Appointments retrieved successfully', data });
     } catch (error) {
       console.error('Get appointments error:', error.message);
@@ -303,9 +251,7 @@ export function createUpdateAppointmentStatusController(models, sequelize) {
       return res.status(400).json({ success: false, message: 'Validation failed', errors: validation.errors });
     }
     try {
-      const data = isMock()
-        ? await updateDoctorAppointmentStatusMock(req.user.id, req.params.appointmentId, req.body.status)
-        : await updateDoctorAppointmentStatus(models, sequelize, req.user.id, req.params.appointmentId, req.body.status);
+      const data = await updateDoctorAppointmentStatus(models, sequelize, req.user.id, req.params.appointmentId, req.body.status);
       return res.json({ success: true, data });
     } catch (error) {
       console.error('Update appointment status error:', error.message);
@@ -326,9 +272,7 @@ export function createPrescriptionController(models) {
       if (!validation.isValid) {
         return res.status(400).json({ success: false, message: 'Validation failed', errors: validation.errors });
       }
-      const data = isMock()
-        ? await createPrescriptionMock(req.user.id, req.params.appointmentId, req.body)
-        : await createPrescription(models, req.user.id, req.params.appointmentId, req.body);
+      const data = await createPrescription(models, req.user.id, req.params.appointmentId, req.body);
       return res.status(201).json({ success: true, message: 'Prescription created successfully', data });
     } catch (error) {
       console.error('Create prescription error:', error.message);
@@ -343,9 +287,7 @@ export function createPrescriptionController(models) {
 export function createGetPrescriptionController(models) {
   return async (req, res) => {
     try {
-      const data = isMock()
-        ? await getPrescriptionMock(req.user.id, req.params.appointmentId)
-        : await getPrescription(models, req.user.id, req.params.appointmentId);
+      const data = await getPrescription(models, req.user.id, req.params.appointmentId);
       return res.status(200).json({ success: true, message: 'Prescription retrieved successfully', data });
     } catch (error) {
       console.error('Get prescription error:', error.message);
@@ -361,16 +303,10 @@ export function createGetPrescriptionController(models) {
 export function createGetAppointmentByIdController(models) {
   return async (req, res) => {
     try {
-      if (!isMock()) {
-        // For real DB mode, reuse getDoctorAppointments and filter
-        const all = await getDoctorAppointments(models, req.user.id, {});
-        const apt = all.find((a) => String(a.id) === String(req.params.id));
-        if (!apt) return res.status(404).json({ success: false, message: 'Appointment not found or access denied' });
-        return res.status(200).json({ success: true, message: 'Appointment retrieved successfully', data: apt });
-      }
-      const { getAppointmentByIdMock } = await import('../services/doctorServiceMock.js');
-      const data = await getAppointmentByIdMock(req.user.id, req.params.id);
-      return res.status(200).json({ success: true, message: 'Appointment retrieved successfully', data });
+      const all = await getDoctorAppointments(models, req.user.id, {});
+      const apt = all.find((a) => String(a.id) === String(req.params.id));
+      if (!apt) return res.status(404).json({ success: false, message: 'Appointment not found or access denied' });
+      return res.status(200).json({ success: true, message: 'Appointment retrieved successfully', data: apt });
     } catch (error) {
       console.error('Get appointment error:', error.message);
       if (error.message === 'Appointment not found or access denied') {

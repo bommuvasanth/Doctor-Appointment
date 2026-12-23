@@ -1,5 +1,4 @@
 import * as adminService from '../services/adminService.js';
-import * as adminServiceMock from '../services/adminServiceMock.js';
 import {
   deleteFile,
   fileExists,
@@ -14,11 +13,8 @@ import {
   validateUserStatus,
 } from '../validators/adminValidators.js';
 
-const isMock = () => process.env.USE_MOCK_DATA === 'true';
-const run = (models, mockName, databaseName, mockArgs = [], databaseArgs = mockArgs) => (
-  isMock()
-    ? adminServiceMock[mockName](...mockArgs)
-    : adminService[databaseName](models, ...databaseArgs)
+const run = (models, _mockName, databaseName, mockArgs = [], databaseArgs = mockArgs) => (
+  adminService[databaseName](models, ...databaseArgs)
 );
 
 function respondError(res, error, fallback) {

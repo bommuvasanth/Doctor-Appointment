@@ -26,31 +26,8 @@ app.use(
 );
 app.use(express.json());
 
-// Check if we should use mock data
-const useMockData = process.env.USE_MOCK_DATA === 'true';
-
-let sequelize = null;
-let models = null;
-
-if (useMockData) {
-  console.log('🎭 Running in MOCK MODE - Using in-memory data instead of database');
-  // Create mock models object for compatibility
-  models = {
-    User: null,
-    DoctorProfile: null,
-    PatientProfile: null,
-    Certificate: null,
-    AvailabilitySlot: null,
-    Appointment: null,
-    Prescription: null,
-  };
-} else {
-  console.log('🗄️  Running in DATABASE MODE');
-  // Initialize Sequelize and models
-  const initialized = initializeSequelize();
-  sequelize = initialized.sequelize;
-  models = initialized.models;
-}
+// Initialize Sequelize and models
+const { sequelize, models } = initializeSequelize();
 
 // Routes
 app.use('/api/health', healthRouter);
@@ -83,6 +60,5 @@ app.use('/uploads/doctors', express.static(path.join(appDirectory, 'uploads', 'd
 // Make models and sequelize available to other modules if needed
 app.locals.models = models;
 app.locals.sequelize = sequelize;
-app.locals.useMockData = useMockData;
 
 export default app;

@@ -1,16 +1,12 @@
 import * as patientService from '../services/patientService.js';
-import * as patientServiceMock from '../services/patientServiceMock.js';
 import {
   validateAppointmentBooking,
   validateAppointmentReschedule,
   validatePatientProfile,
 } from '../validators/patientValidators.js';
 
-const useMockData = () => process.env.USE_MOCK_DATA === 'true';
-const run = (models, mockName, databaseName, mockArgs, databaseArgs = mockArgs) => (
-  useMockData()
-    ? patientServiceMock[mockName](...mockArgs)
-    : patientService[databaseName](models, ...databaseArgs)
+const run = (models, _mockName, databaseName, mockArgs, databaseArgs = mockArgs) => (
+  patientService[databaseName](models, ...databaseArgs)
 );
 
 function handleError(res, error, fallbackMessage) {
