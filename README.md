@@ -8,7 +8,6 @@ A full-stack healthcare appointment management platform built with **React**, **
 
 - [Project Overview](#project-overview)
 - [Key Features](#key-features)
-- [Engineering Highlights](#engineering-highlights)
 - [Tech Stack](#tech-stack)
 - [Project Structure](#project-structure)
 - [API Overview](#api-overview)
@@ -42,25 +41,12 @@ A full-stack healthcare appointment management platform built with **React**, **
 
 ---
 
-## Engineering Highlights
-
-| Concern | Implementation |
-| --- | --- |
-| **Race Conditions** | Transactional `LOCK.UPDATE` row locks + PostgreSQL `btree_gist` exclusion constraint & partial unique index |
-| **Financial Accuracy** | `consultationFeeSnapshot` & `adminCommissionRateSnapshot` stored per booking |
-| **Idempotent Reminders** | Unique `dedupeKey` values prevent duplicate notifications across concurrent workers |
-| **Timezone Safety** | Explicit IST wall-clock handling (`backend/utils/appointmentTime.js`) |
-| **Centralized API Client** | Lightweight native **Fetch API** wrapper (`api.js`) with auth defaults, `FormData` handling, and blob downloads |
-| **Secret Management** | Single root `.env` (gitignored) loaded by `backend/config/env.js` and Vite `envDir: '..'` |
-
----
-
 ## Tech Stack
 
 | Category | Technologies |
 | --- | --- |
 | **Frontend** | React 19, Vite 8, React Router DOM 7, Tailwind CSS 4 (`@tailwindcss/vite`), Fetch API, Lucide React |
-| **Backend** | Node.js (ESM), Express 5, `cors`, `dotenv`, `multer` |
+| **Backend** | Node.js (ESM), Express 5, `cors`, `multer` |
 | **Auth & Security** | JSON Web Tokens (`jsonwebtoken`), `bcryptjs`, role-based access control (RBAC) |
 | **Database & ORM** | PostgreSQL (`pg`, `pg-hstore`), Sequelize 6, transactional migrations & seeders, optional mock mode |
 | **AI Integration** | Google Gemini API (`gemini-2.5-flash` via server-side `fetch`) |
