@@ -81,8 +81,7 @@ doctor-appointment-system/
 │   ├── routes/          # Express route definitions (incl. chatRoutes.js)
 │   ├── scripts/         # Migration and seed runners
 │   ├── seeders/         # Base application seeders
-│   ├── services/        # Business logic (DB & mock implementations)
-│   ├── tests/           # Unit and integration tests
+│   ├── services/        # Business logic (Sequelize & PostgreSQL)
 │   ├── uploads/         # Runtime uploaded assets (gitignored except .gitkeep)
 │   ├── utils/           # Timezone, fee calculation, and status helpers
 │   ├── validators/      # Input validation helpers
