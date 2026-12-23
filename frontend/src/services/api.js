@@ -1,7 +1,10 @@
+// Centralized native Fetch API wrapper used by all frontend services.
+// Base URL is loaded from the root .env file (VITE_API_BASE_URL).
 const BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api'
 ).replace(/\/+$/, '');
 
+// Holds default headers (such as Authorization: Bearer <token>) set by AuthContext.
 const defaults = {
   baseURL: BASE_URL,
   headers: {
@@ -22,6 +25,7 @@ function buildUrl(path, params) {
   return qs ? `${url}?${qs}` : url;
 }
 
+// Core HTTP helper supporting JSON, FormData uploads, query params, and blob downloads.
 async function request(method, path, body, config = {}) {
   const { headers = {}, params, responseType } = config;
   const isFormData = body instanceof FormData;

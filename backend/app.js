@@ -12,13 +12,15 @@ import { createPublicBrandingController } from './controllers/adminController.js
 import { initializeSequelize } from './config/sequelize.js';
 import { validateSecurityConfig } from './services/authService.js';
 
-// Validate security configuration at startup
+// ─── Startup Security Check ───────────────────────────────────────────────────
+// Ensures required secrets (like JWT_SECRET) are set before the server starts.
 validateSecurityConfig();
 
 const app = express();
 const appDirectory = path.dirname(fileURLToPath(import.meta.url));
 
-// Middleware
+// ─── Global Middleware ────────────────────────────────────────────────────────
+// Allows requests from the frontend origin and parses incoming JSON bodies.
 app.use(
   cors({
     origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
@@ -26,10 +28,13 @@ app.use(
 );
 app.use(express.json());
 
-// Initialize Sequelize and models
+// ─── Database Initialization ──────────────────────────────────────────────────
+// Connects Sequelize models to PostgreSQL.
 const { sequelize, models } = initializeSequelize();
 
-// Routes
+// ─── API Routes ───────────────────────────────────────────────────────────────
+// Public routes: health check, doctors listing, branding, and Gemini AI chatbot.
+// Protected routes: auth, patient, doctor, and admin (guarded by JWT + role checks).
 app.use('/api/health', healthRouter);
 app.use('/api/chat', chatRouter);
 app.use('/api/auth', createAuthRouter(models, sequelize));
@@ -39,10 +44,12 @@ app.use('/api/patient', createPatientRouter(models, sequelize));
 app.use('/api/admin', createAdminRouter(models, sequelize));
 app.get('/api/branding', createPublicBrandingController(models));
 
+// Fallback handler for unknown /api routes.
 app.use('/api', (req, res) => {
   return res.status(404).json({ success: false, message: 'API endpoint not found' });
 });
 
+// Handles malformed JSON or oversized request payloads cleanly.
 app.use((error, req, res, next) => {
   if (error?.type === 'entity.parse.failed') {
     return res.status(400).json({ success: false, message: 'Invalid JSON request body' });

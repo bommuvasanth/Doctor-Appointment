@@ -1,3 +1,5 @@
+// Calculates admin commission and total payable amount using integer cents/paise
+// to avoid floating-point rounding errors (e.g., 220 + 10% = 22 commission, 242 total).
 export function getAppointmentFeeBreakdown(consultationFee, commissionRate) {
   const consultationCents = Math.round(Number(consultationFee) * 100);
   const rate = Number(commissionRate);

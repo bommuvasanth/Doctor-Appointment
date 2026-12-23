@@ -7,6 +7,8 @@ const INITIAL_MESSAGE = {
   text: 'Hi! I am your HealthCare AI assistant. Ask me about booking appointments, fees, reminders, or rescheduling rules.',
 };
 
+// Floating AI chatbot widget powered by the backend /api/chat Gemini proxy.
+// The API key stays safely on the server and is never exposed to the browser.
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([INITIAL_MESSAGE]);
@@ -20,6 +22,7 @@ export default function ChatWidget() {
     }
   }, [messages, open]);
 
+  // Sends the user's message and recent chat history to POST /api/chat.
   const handleSend = async (event) => {
     event.preventDefault();
     const trimmed = input.trim();

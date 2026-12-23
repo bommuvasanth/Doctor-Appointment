@@ -33,6 +33,7 @@ import AddPrescriptionPage from './pages/doctor/AddPrescriptionPage';
 // Admin Pages
 import AdminDashboard from './pages/admin/AdminDashboard';
 
+// Fallback page displayed when a user navigates to an unknown URL.
 function NotFoundPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-6 text-slate-700">
@@ -44,6 +45,7 @@ function NotFoundPage() {
   );
 }
 
+// Root application component: wraps all routes in AuthProvider and mounts the global ChatWidget.
 export default function App() {
   return (
     <AuthProvider>

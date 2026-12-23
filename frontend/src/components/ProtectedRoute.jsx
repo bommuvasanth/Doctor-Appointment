@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Loading from '../components/common/Loading';
 
+// Determines the correct landing page for a doctor based on admin approval status.
 function getDoctorHomePath(user) {
   const status = user?.doctorProfile?.approvalStatus;
   if (status === 'pending') return '/doctor/pending-approval';
@@ -10,6 +11,7 @@ function getDoctorHomePath(user) {
   return '/doctor/dashboard';
 }
 
+// Route guard that enforces login, role-based access (RBAC), and doctor approval status.
 export default function ProtectedRoute({ children, allowedRoles = [] }) {
   const { user, loading, isAuthenticated } = useAuth();
   const location = useLocation();
